@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Баллы повышения FNA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b0f;
+      --surface: #0e151c;
+      --surface2: #152029;
+      --ink: #e8eef4;
+      --ink-soft: #8fa3b5;
+      --ink-muted: #5c7184;
+      --line: #1e2c38;
+      --accent: #2dd4bf;
+      --accent-dim: rgba(45,212,191,0.14);
+      --accent2: #38bdf8;
+      --accent2-dim: rgba(56,189,248,0.14);
+      --green: #4ade80;
+      --green-dim: rgba(74,222,128,0.14);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251,191,36,0.12);
+      --red: #fb7185;
+      --red-dim: rgba(251,113,133,0.14);
+      --shadow: 0 12px 40px rgba(0,0,0,0.5);
+      --radius: 18px;
+      --glow: 0 0 40px rgba(45,212,191,0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 100% 70% at 50% -20%, rgba(45,212,191,0.09), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 100% 80%, rgba(56,189,248,0.06), transparent 50%),
+        radial-gradient(ellipse 40% 30% at 0% 100%, rgba(45,212,191,0.04), transparent 40%);
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 16px 90px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #e8eef4 30%, #2dd4bf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p {
+      color: var(--ink-muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .tab {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(45,212,191,0.5);
+      box-shadow: 0 0 20px rgba(45,212,191,0.12);
+    }
+    .tab:hover:not(.active) {
+      border-color: #2a3d4d;
+      color: var(--ink);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-head {
+      padding: 13px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+    }
+    .card-head.mid { color: var(--accent2); border-bottom-color: rgba(56,189,248,0.2); }
+    .card-head.senior { color: var(--accent); border-bottom-color: rgba(45,212,191,0.2); }
+    .card-head.info { color: var(--amber); }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 72px 120px 72px;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: rgba(45,212,191,0.04); }
+
+    .row-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .row-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .pts {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 5px 0;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .qty-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .qty-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+    .qty-btn {
+      width: 32px; height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qty-btn:hover { color: var(--accent); background: var(--accent-dim); }
+
+    .qty-input {
+      width: 42px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .sum {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--ink-muted);
+    }
+    .sum.on { color: var(--green); }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 72px 120px 72px;
+      gap: 10px;
+      padding: 8px 18px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid var(--line);
+    }
+    .cols > div:nth-child(2),
+    .cols > div:nth-child(3),
+    .cols > div:nth-child(4) { text-align: center; }
+
+    .totals {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .stat.mid { border-color: rgba(56,189,248,0.35); background: linear-gradient(145deg, #12121a, rgba(56,189,248,0.08)); }
+    .stat.senior { border-color: rgba(45,212,191,0.35); background: linear-gradient(145deg, #12121a, rgba(45,212,191,0.08)); }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .stat.mid .stat-value { color: var(--accent2); }
+    .stat.senior .stat-value { color: var(--accent); }
+
+    .stat-grand {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #0d4f4a 0%, #0f766e 40%, #14b8a6 100%);
+      border: 1px solid rgba(45,212,191,0.35);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 36px rgba(13,148,136,0.28), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .stat-grand .stat-label { color: rgba(255,255,255,0.7); margin-bottom: 0; }
+    .stat-grand .stat-value { color: #fff; font-size: 32px; }
+
+    .promo-table, .norm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .promo-table th, .norm-table th {
+      text-align: left;
+      padding: 10px 18px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--line);
+      background: rgba(0,0,0,0.15);
+    }
+    .promo-table td, .norm-table td {
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .promo-table tr:last-child td, .norm-table tr:last-child td { border-bottom: none; }
+    .promo-table tr:hover, .norm-table tr:hover { background: rgba(45,212,191,0.04); }
+    .promo-table .need {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .promo-table .ok-row { background: rgba(74,222,128,0.08); }
+    .promo-table .ok-row .need { color: var(--green); }
+
+    .note {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      padding: 14px 18px;
+    }
+    .note strong { color: var(--amber); }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #14b8a6, #2dd4bf);
+      color: #042f2e;
+      box-shadow: 0 4px 16px rgba(45,212,191,0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-danger {
+      background: var(--red-dim);
+      color: var(--red);
+      border: 1px solid rgba(251,113,133,0.35);
+    }
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--surface2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      z-index: 50;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 560px) {
+      .row, .cols { grid-template-columns: 1fr 60px 110px 56px; gap: 8px; padding-left: 12px; padding-right: 12px; }
+      .totals { grid-template-columns: 1fr; }
+      header h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Баллы повышения FNA</h1>
+      <p>Kabanov</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="calc">Калькулятор</button>
+      <button class="tab" data-tab="promo">Повышения</button>
+      <button class="tab" data-tab="week">Норма / неделя</button>
+    </div>
+
+    <div class="actions" id="calcActions">
+      <button class="btn btn-primary" id="saveBtn" type="button">Сохранить</button>
+      <button class="btn btn-danger" id="resetBtn" type="button">Сбросить</button>
+    </div>
+
+    <!-- Calculator -->
+    <div id="tab-calc">
+      <div class="card">
+        <div class="card-head mid">Средний состав</div>
+        <div class="cols"><div>Активность</div><div>Баллы</div><div>Кол-во</div><div>Сумма</div></div>
+        <div id="midRows"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head senior">Старший состав</div>
+        <div class="cols"><div>Активность</div><div>Баллы</div><div>Кол-во</div><div>Сумма</div></div>
+        <div id="seniorRows"></div>
+      </div>
+
+      <div class="totals">
+        <div class="stat mid">
+          <div class="stat-label">Средний состав</div>
+          <div class="stat-value" id="midTotal">0</div>
+        </div>
+        <div class="stat senior">
+          <div class="stat-label">Старший состав</div>
+          <div class="stat-value" id="seniorTotal">0</div>
+        </div>
+        <div class="stat-grand">
+          <div class="stat-label">Итого баллов</div>
+          <div class="stat-value" id="grandTotal">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Promo thresholds -->
+    <div id="tab-promo" class="hidden">
+      <div class="card">
+        <div class="card-head info">Пороги повышения</div>
+        <table class="promo-table">
+          <thead>
+            <tr><th>Переход</th><th>Нужно баллов</th><th>Статус</th></tr>
+          </thead>
+          <tbody id="promoBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="note">
+          Итого в калькуляторе: <strong id="promoRef">0</strong> баллов.
+          Зелёная строка — порог уже набран.
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly norms -->
+    <div id="tab-week" class="hidden">
+      <div class="card">
+        <div class="card-head info">Еженедельная норма</div>
+        <div class="note" style="border-bottom:1px solid var(--line)">
+          Отчёт о работе за неделю принимается <strong>с 00:00 пятницы до 23:59 субботы</strong>.
+        </div>
+        <table class="norm-table">
+          <thead>
+            <tr><th>Должность / ранг</th><th>Норма баллов</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Assistant of Department</td><td class="need" style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--accent)">1500</td></tr>
+            <tr><td>Curator of Department</td><td style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--accent)">1500</td></tr>
+            <tr><td>Head of Department</td><td style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--accent)">1000</td></tr>
+            <tr><td>Dep. Head of Department</td><td style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--accent)">900</td></tr>
+            <tr><td>Instructor of Department</td><td style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--accent)">800</td></tr>
+            <tr><td>Все сотрудники до 9 ранга</td><td style="font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--accent)">700</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-head" style="color:var(--red)">Невыполнение нормы</div>
+        <div class="note">
+          При невыполнении еженедельной нормы может быть назначен <strong>выговор</strong>.<br><br>
+          Отработка по умолчанию:<br>
+          • <strong>Средний состав</strong> — 6 гос. волн<br>
+          • <strong>Старший состав</strong> — 12 гос. волн<br><br>
+          На усмотрение советника может назначаться другая отработка.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MID = [
+      { key: 'wave', name: 'Гос. волна', hint: '30 баллов за 1 волну (минимум 2)', points: 30 },
+      { key: 'hire', name: 'Трудоустройство гражданина', hint: '', points: 30 },
+      { key: 'rep_tr', name: 'Проверка отчётности Trainee', hint: '', points: 20 },
+      { key: 'exam', name: 'Экзамен', hint: '', points: 30 },
+      { key: 'mp', name: 'Участие в любом МП фракции / задержание', hint: '100 баллов вне зависимости от баллов в МП', points: 100 },
+    ];
+
+    const SENIOR = [
+      { key: 'rep_fna', name: 'Проверка отчётности FNA', hint: '', points: 50 },
+      { key: 'agit', name: 'Отправка агитации отдела', hint: 'В канал агитации', points: 80 },
+      { key: 'transfer', name: 'Перевод в отдел FNA', hint: '', points: 100 },
+      { key: 'ka', name: 'Увольнение / повышение (КА)', hint: '', points: 20 },
+      { key: 'train', name: 'Тренировка с академиками', hint: 'от 15 мин · 5 баллов за минуту', points: 5, unit: 'мин' },
+      { key: 'appoint', name: 'Назначение инструктора / депхэда', hint: '', points: 100 },
+      { key: 'promo', name: 'Повышение сотрудника', hint: '', points: 20 },
+    ];
+
+    const PROMO = [
+      { from: 3, to: 4, need: 400 },
+      { from: 4, to: 5, need: 500 },
+      { from: 5, to: 6, need: 600 },
+      { from: 6, to: 7, need: 700 },
+      { from: 7, to: 8, need: 500 },
+      { from: 8, to: 9, need: 900, note: '+ обзвон' },
+    ];
+
+    const STORAGE_KEY = 'fna-promo-points-v1';
+    let state = { mid: {}, senior: {} };
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = JSON.parse(raw);
+      } catch (e) {}
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        toast('Сохранено');
+        return true;
+      } catch (e) {
+        toast('Ошибка сохранения');
+        return false;
+      }
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function qty(group, key) {
+      return (state[group] && state[group][key]) || 0;
+    }
+
+    function setQty(group, key, val) {
+      if (!state[group]) state[group] = {};
+      if (val <= 0) delete state[group][key];
+      else state[group][key] = val;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function calcGroup(list, group) {
+      return list.reduce((s, item) => s + item.points * qty(group, item.key), 0);
+    }
+
+    function rowHtml(item, group) {
+      const q = qty(group, item.key);
+      const sum = item.points * q;
+      const unit = item.unit ? ' / ' + item.unit : '';
+      return (
+        '<div class="row" data-group="' + group + '" data-key="' + item.key + '">' +
+          '<div><div class="row-name">' + item.name + '</div>' +
+          (item.hint ? '<div class="row-hint">' + item.hint + '</div>' : '') + '</div>' +
+          '<div class="pts">' + item.points + unit + '</div>' +
+          '<div class="qty-wrap">' +
+            '<button type="button" class="qty-btn" data-act="-">−</button>' +
+            '<input type="number" class="qty-input" min="0" step="1" value="' + q + '" />' +
+            '<button type="button" class="qty-btn" data-act="+">+</button>' +
+          '</div>' +
+          '<div class="sum' + (sum > 0 ? ' on' : '') + '">' + sum + '</div>' +
+        '</div>'
+      );
+    }
+
+    function bindRows(container) {
+      container.querySelectorAll('.row').forEach(row => {
+        const group = row.dataset.group;
+        const key = row.dataset.key;
+        const list = group === 'mid' ? MID : SENIOR;
+        const item = list.find(x => x.key === key);
+        const input = row.querySelector('.qty-input');
+        const sumEl = row.querySelector('.sum');
+
+        function apply(v) {
+          if (isNaN(v) || v < 0) v = 0;
+          input.value = v;
+          setQty(group, key, v);
+          const sum = item.points * v;
+          sumEl.textContent = sum;
+          sumEl.classList.toggle('on', sum > 0);
+          updateTotals();
+        }
+
+        input.addEventListener('input', () => apply(parseInt(input.value, 10) || 0));
+        input.addEventListener('focus', e => e.target.select());
+        row.querySelectorAll('.qty-btn').forEach(btn => {
+          btn.onclick = () => {
+            let v = parseInt(input.value, 10) || 0;
+            v = btn.dataset.act === '+' ? v + 1 : Math.max(0, v - 1);
+            apply(v);
+          };
+        });
+      });
+    }
+
+    function updateTotals() {
+      const mid = calcGroup(MID, 'mid');
+      const senior = calcGroup(SENIOR, 'senior');
+      const grand = mid + senior;
+      document.getElementById('midTotal').textContent = mid;
+      document.getElementById('seniorTotal').textContent = senior;
+      document.getElementById('grandTotal').textContent = grand;
+      document.getElementById('promoRef').textContent = grand;
+      renderPromo(grand);
+    }
+
+    function renderPromo(grand) {
+      const body = document.getElementById('promoBody');
+      body.innerHTML = PROMO.map(p => {
+        const ok = grand >= p.need;
+        return '<tr class="' + (ok ? 'ok-row' : '') + '">' +
+          '<td>' + p.from + ' → ' + p.to + (p.note ? ' <span style="color:var(--ink-muted);font-size:12px">(' + p.note + ')</span>' : '') + '</td>' +
+          '<td class="need">' + p.need + '</td>' +
+          '<td style="color:' + (ok ? 'var(--green)' : 'var(--ink-muted)') + ';font-weight:600">' + (ok ? 'набрано' : 'не хватает ' + (p.need - grand)) + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function renderCalc() {
+      document.getElementById('midRows').innerHTML = MID.map(i => rowHtml(i, 'mid')).join('');
+      document.getElementById('seniorRows').innerHTML = SENIOR.map(i => rowHtml(i, 'senior')).join('');
+      bindRows(document.getElementById('midRows'));
+      bindRows(document.getElementById('seniorRows'));
+      updateTotals();
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const id = tab.dataset.tab;
+        document.getElementById('tab-calc').classList.toggle('hidden', id !== 'calc');
+        document.getElementById('tab-promo').classList.toggle('hidden', id !== 'promo');
+        document.getElementById('tab-week').classList.toggle('hidden', id !== 'week');
+        document.getElementById('calcActions').classList.toggle('hidden', id !== 'calc');
+      };
+    });
+
+    document.getElementById('saveBtn').onclick = save;
+    document.getElementById('resetBtn').onclick = () => {
+      if (confirm('Сбросить все значения?')) {
+        state = { mid: {}, senior: {} };
+        save();
+        renderCalc();
+      }
+    };
+
+    load();
+    renderCalc();
+  </script>
+</body>
+</html>
